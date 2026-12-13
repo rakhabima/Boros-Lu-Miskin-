@@ -1,4 +1,5 @@
 import { config } from "./config";
+import { readCompletion, AiError } from "./aiResponse";
 
 const BUDGET_MS = 45_000;
 // First attempt gets most of the budget; a retry only happens with what is left.
@@ -65,10 +66,11 @@ export async function readReceipt(image: Buffer, mime: string, prompt: string): 
     }
     if (!res.ok) throw new VisionError(`provider_${res.status}`);
 
-    const data = await res.json().catch(() => null);
-    const text = data?.choices?.[0]?.message?.content;
-    if (typeof text !== "string" || !text.trim()) throw new VisionError("empty_reply");
-    return text;
+    try {
+      return await readCompletion(res);
+    } catch (err) {
+      throw new VisionError(err instanceof AiError ? err.code : "bad_body");
+    }
   }
   throw new VisionError(lastCode);
 }
