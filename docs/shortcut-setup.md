@@ -115,7 +115,7 @@ receipts**.
 | `Gambar harus JPEG atau PNG.` | Check **Convert Image** is JPEG. |
 | `Format kiriman salah.` | Request body must be **Form** with a File field named `image` (or JSON `{"image": "<base64>"}`). |
 | `Waktu habis saat membaca struk. Coba lagi.` | Run again. If it repeats, check 9router on the VPS. |
-| `Gagal membaca struk. Coba lagi.` | Run again. If it persists, check the error code on **Devices**: `provider_401` wrong `NINEROUTER_API_KEY`, `provider_404` wrong `NINEROUTER_BASE_URL` (must end in `/v1`), `provider_400` model rejected the request (`NINEROUTER_MODEL`), `not_configured` env missing, `provider_5xx` / `network_error` 9router down. |
+| `Gagal membaca struk. Coba lagi.` | Run again. If it persists, check the error code on **Devices**: `provider_401` wrong `NINEROUTER_API_KEY`, `provider_404` wrong `NINEROUTER_BASE_URL` (must end in `/v1`), `provider_400` model rejected the request (`NINEROUTER_MODEL`), `not_configured` env missing, `provider_5xx` / `network_error` 9router down, `model_unavailable` upstream says the model is retired or unsupported (switch `NINEROUTER_MODEL` or the 9router route), `bad_body` 9router replied with something that is not a completion (server log `[AI] parse failed` shows status, model and the start of the body). |
 | `Struk tidak terbaca. Coba foto yang lebih jelas.` | The model did not return JSON. Retake with the whole receipt visible. |
 | `Total tidak terbaca. Catat manual ya.` | Nothing was saved. Add it by hand. |
 | `Data struk tidak valid. Catat manual ya.` | Nothing was saved (amount out of range). Add it by hand. |
