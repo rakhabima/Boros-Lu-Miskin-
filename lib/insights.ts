@@ -1,5 +1,6 @@
 import { pool } from "./db";
 import { config } from "./config";
+import { readCompletion } from "./aiResponse";
 
 const getMonthRange = (year: number, month: number) => ({
   start: new Date(year, month - 1, 1),
@@ -70,6 +71,7 @@ export async function callOpenRouter(
     },
     body: JSON.stringify({
       model: config.ai.model,
+      stream: false,
       messages: [
         {
           role: "system",
@@ -94,9 +96,16 @@ export async function callOpenRouter(
     })
   });
 
-  const completion = await response.json();
   if (!response.ok) {
-    return { error: completion.error?.message || "Permintaan ke AI gagal. Coba lagi ya." };
+    // Upstream messages can name providers, model IDs, cooldowns: log, never show.
+    const raw = await response.text().catch(() => "");
+    let detail = raw.slice(0, 300);
+    try {
+      detail = JSON.parse(raw)?.error?.message || detail;
+    } catch {}
+    console.error(`[AI] upstream error status=${response.status}: ${detail}`);
+    return { error: "Permintaan ke AI gagal. Coba lagi ya." };
   }
-  return { text: completion.choices?.[0]?.message?.content || "" };
+  // Throws on SSE garbage / model-unavailable; actions/insights.ts maps it to the generic error.
+  return { text: await readCompletion(response) };
 }
